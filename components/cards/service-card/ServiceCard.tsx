@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import useAlert from "@/hooks/useAlert";
 import { useFirebaseAuthContext } from "@/context/FirebaseAuthContext";
 import { Loader2 } from "lucide-react";
+import { formatWithCommas } from "@/lib/utils/utils";
 
 const { markIcon } = localData.svgs;
 
@@ -22,9 +23,6 @@ const ServiceCard = ({ service = {}, className = "" }: any) => {
   const { warningAlert, errorAlert } = useAlert();
 
   const handleCheckout = async () => {
-    const service: Service = services[0];
-    console.log(service);
-
     if (!currentUser) return warningAlert("Sign in to your account to subscribe.");
 
     setIsLoading(true);
@@ -48,21 +46,24 @@ const ServiceCard = ({ service = {}, className = "" }: any) => {
   return (
     <div className={`${className} card services-card shadow rounded-xl p-6 border flex flex-col`}>
       <div className="card-header min-h-[70px]">
-        <h4 className="font-normal! text-lg">{service.title}</h4>
+        <h4 className="font-normal! text-lg">{service.name}</h4>
       </div>
       <div className="card-body flex-1 mb-3">
-        <div className="text-[2.1rem] leading-[1.1]">{service.price}</div>
+        <div className="text-[2.1rem] leading-[1.1]">
+          {service.price ? "$" + formatWithCommas((service.price / 100).toFixed(0)) : "Custom"}
+        </div>
         <div className="text-xs mb-7">Per month/user</div>
         <p className="card-description text-sm font-medium mb-2">{service.description}</p>
         <ul className="mb-4">
-          {service.features.map((feature: any, index: any) => {
-            return (
-              <li key={index} className="text-sm text-gray-500 flex items-center gap-2 mb-2">
-                <div>{markIcon}</div>
-                {feature.name}
-              </li>
-            );
-          })}
+          {service.marketing_features &&
+            service.marketing_features.map((feature: any, index: any) => {
+              return (
+                <li key={index} className="text-sm text-gray-500 flex items-center gap-2 mb-2">
+                  <div>{markIcon}</div>
+                  {feature.name}
+                </li>
+              );
+            })}
         </ul>
       </div>
       <div className="card-body">
